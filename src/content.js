@@ -16,7 +16,7 @@ export const SITE = {
   title: "Priyanshu's World",
   tagline: 'Physics @ IISc Bangalore · experimental nuclear & particle physics',
   email: 'priyanshup@iisc.ac.in',
-  cvUrl: 'https://drive.google.com/file/d/1kNuhPEhxuRW-MQhFOkn_rzU5NQdRVgKM/view?usp=sharing',
+  cvUrl: 'https://pp1517.github.io/pri-p-world/cv.pdf',
 };
 
 // Room names shown in the top-left label and on the map.
@@ -286,7 +286,7 @@ export const PANELS = {
     style: 'laptop',
     url: 'priyanshu.os/cv.pdf',
     blocks: [
-      { links: [{ label: 'Open my CV (Google Drive)', href: SITE.cvUrl }], big: true },
+      { links: [{ label: 'Open my CV', href: SITE.cvUrl }], big: true },
       { h: 'In short' },
       { list: [
         'B.Sc. (Research) Physics, IISc Bangalore · minor in Earth & Environmental Sciences · 2027',

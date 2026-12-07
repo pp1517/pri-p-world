@@ -1,6 +1,20 @@
 # Priyanshu's World
 
 A walk-around 3D portfolio in the spirit of bruno-simon.com, built with three.js.
+
+There are two versions in this repo, both published by the same GitHub Pages workflow:
+
+| Version | Live at | Source |
+| --- | --- | --- |
+| 1 (original) | https://pp1517.github.io/pri-p-world/ | `index.html`, `src/` |
+| 2 ("Pri P.") | https://pp1517.github.io/pri-p-world/v2/ | `v2/index.html`, `v2/src/` |
+
+Version 2 adds a **particle physics lab** (Belle II detector model with live simulated collisions, your thesis, CP violation and why it matters, experimental HEP), a **cyberpunk game room** (your favourite games), calmer low-poly planting, "Pri P." letters, and a more grown-up interface. Its words live in `v2/src/content.js`.
+
+## Your CV
+
+Both versions link to **https://pp1517.github.io/pri-p-world/cv.pdf**, which is the file `public/cv.pdf` in this repo.
+To update it: on GitHub open the `public` folder → **Add file → Upload files** → drop in your new PDF named exactly `cv.pdf` → **Commit changes**. The site republishes itself in a minute or two and the link never changes.
 You arrive in a baby-pink front yard, walk into a purple house and explore:
 
 | Room | What's inside |
@@ -27,7 +41,7 @@ npm run build      # makes the deployable site in dist/
 
 ## Add your photos
 
-Put four pictures in `public/photos/` with exactly these names:
+Put four pictures in `public/photos/` with exactly these names (both versions use them):
 
 ```
 public/photos/hall.jpg

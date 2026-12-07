@@ -26,6 +26,8 @@ POS = {
     'school': (-2, -4, 3.14159),
     'college': (16, -3, 3.14159),
     'secret': (27.5, -5, 3.14159),
+    'lab': (31, 3.6, 3.14159),
+    'game': (-35, 4.2, 3.14159),
 }
 
 logs = []
@@ -38,7 +40,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))
     pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
     t0 = time.time()
-    pg.goto(f'http://127.0.0.1:{port}/index.html')
+    pg.goto(f'http://127.0.0.1:{port}/' + os.environ.get('PAGE', 'index.html'))
     pg.wait_for_function("document.getElementById('enter') && !document.getElementById('enter').disabled", timeout=90000)
     print('loaded in %.1fs' % (time.time() - t0))
     pg.screenshot(path=f'{out}/00_loader.png')

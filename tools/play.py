@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1100, 'height': 700})
     pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}') if m.type in ('error','warning') else None)
     pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
-    pg.goto(f'http://127.0.0.1:{port}/index.html')
+    pg.goto(f'http://127.0.0.1:{port}/' + os.environ.get('PAGE', 'index.html'))
     pg.wait_for_function("!document.getElementById('enter').disabled", timeout=90000)
     pg.click('#enter'); time.sleep(3)
     # 1. keyboard walk north from the yard
