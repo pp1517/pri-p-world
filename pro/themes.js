@@ -76,8 +76,8 @@ export const THEMES = {
 };
 
 export const VERSIONS = [
-  { key: 'physics', label: 'Physics night journey', href: '../physics/' },
-  { key: 'temple', label: 'Temple walk', href: '../temple/' },
+  { key: 'physics', label: 'Particle physics', href: '../physics/' },
+  { key: 'temple', label: 'Japanese temple', href: '../temple/' },
   { key: 'space', label: 'Deep space', href: '../space/' },
-  { key: 'house', label: '3D house (v1)', href: '../' },
+  { key: 'choose', label: 'All three versions', href: '../' },
 ];

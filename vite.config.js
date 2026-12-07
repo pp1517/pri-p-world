@@ -28,7 +28,8 @@ function story() {
   };
 }
 
-// Pages: the original house at /, version 2 at /v2/, and the cinematic sites.
+// Pages: the chooser at /, the original 3D house at /house/, version 2 at /v2/,
+// and the three cinematic sites.
 export default defineConfig({
   base: './',
   plugins: [story()],
@@ -38,7 +39,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       input: {
-        main: page('./index.html'),
+        main: page('./index.html'),            // the chooser
+        house: page('./house/index.html'),     // the original 3D house
         v2: page('./v2/index.html'),
         ...Object.fromEntries(CINEMATIC.map((k) => [k, page(`./${k}/index.html`)])),
       },

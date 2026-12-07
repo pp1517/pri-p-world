@@ -38,7 +38,7 @@ function entry(e) {
 }
 
 export function renderStory(key, live = ['physics', 'temple', 'space']) {
-  const versions = VERSIONS.filter((v) => v.key === 'house' || live.includes(v.key));
+  const versions = VERSIONS.filter((v) => v.key === 'choose' || live.includes(v.key));
   const t = THEMES[key];
   const ch = t.chapters;
   const total = nn(ch.length - 1);

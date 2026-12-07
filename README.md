@@ -6,7 +6,8 @@ There are two versions in this repo, both published by the same GitHub Pages wor
 
 | Version | Live at | Source |
 | --- | --- | --- |
-| 1 (original) | https://pp1517.github.io/pri-p-world/ | `index.html`, `src/` |
+| Chooser (the main link) | https://pp1517.github.io/pri-p-world/ | `index.html`, `choose/` |
+| 1 (3D house) | https://pp1517.github.io/pri-p-world/house/ | `house/index.html`, `src/` |
 | 2 ("Pri P.") | https://pp1517.github.io/pri-p-world/v2/ | `v2/index.html`, `v2/src/` |
 | Physics night journey | https://pp1517.github.io/pri-p-world/physics/ | `physics/` |
 | Temple walk | https://pp1517.github.io/pri-p-world/temple/ | `temple/` |
@@ -103,7 +104,8 @@ Built with [three.js](https://threejs.org) (MIT). Fonts: Fredoka and Nunito (SIL
 
 ## The three cinematic sites (physics, temple, space)
 
-These are scroll-driven portfolios: scrolling moves the camera through a 3D scene while the
+The main link opens a chooser that asks visitors which version they want; its preview images
+live in `public/previews/` (regenerate with `tools/previews.py`). These are scroll-driven portfolios: scrolling moves the camera through a 3D scene while the
 chapters (about, Belle II, thesis, why CP violation matters, experience, toolkit, off the clock,
 contact) scroll over it. All three share one set of words:
 

@@ -32,10 +32,10 @@ export const ROOMS = {
 // Photo frames: drop your pictures into public/photos/ with these names.
 // (JPG or PNG; roughly 4:3, landscape, works best.)
 export const PHOTOS = {
-  hall: { src: 'photos/hall.jpg', caption: '' },
-  childhood: { src: 'photos/childhood.jpg', caption: '' },
-  school: { src: 'photos/school.jpg', caption: '' },
-  college: { src: 'photos/college.jpg', caption: '' },
+  hall: { src: '../photos/hall.jpg', caption: '' },
+  childhood: { src: '../photos/childhood.jpg', caption: '' },
+  school: { src: '../photos/school.jpg', caption: '' },
+  college: { src: '../photos/college.jpg', caption: '' },
 };
 
 // The four companion creatures. Each line is one page of dialogue.
