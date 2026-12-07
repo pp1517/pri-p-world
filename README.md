@@ -8,6 +8,9 @@ There are two versions in this repo, both published by the same GitHub Pages wor
 | --- | --- | --- |
 | 1 (original) | https://pp1517.github.io/pri-p-world/ | `index.html`, `src/` |
 | 2 ("Pri P.") | https://pp1517.github.io/pri-p-world/v2/ | `v2/index.html`, `v2/src/` |
+| Physics night journey | https://pp1517.github.io/pri-p-world/physics/ | `physics/` |
+| Temple walk | https://pp1517.github.io/pri-p-world/temple/ | `temple/` |
+| Deep space | https://pp1517.github.io/pri-p-world/space/ | `space/` |
 
 Version 2 adds a **particle physics lab** (Belle II detector model with live simulated collisions, your thesis, CP violation and why it matters, experimental HEP), a **cyberpunk game room** (your favourite games), "Pri P." letters, and a dark, sleek night look: physically based materials, neon glow (bloom), a dark glass interface, four guide drones instead of the cartoon companions, and a properly proportioned avatar. Its words live in `v2/src/content.js`.
 
@@ -97,3 +100,14 @@ tools/                screenshot/test scripts and the single-file builder
 ```
 
 Built with [three.js](https://threejs.org) (MIT). Fonts: Fredoka and Nunito (SIL Open Font License), bundled via Fontsource.
+
+## The three cinematic sites (physics, temple, space)
+
+These are scroll-driven portfolios: scrolling moves the camera through a 3D scene while the
+chapters (about, Belle II, thesis, why CP violation matters, experience, toolkit, off the clock,
+contact) scroll over it. All three share one set of words:
+
+* **Edit `pro/content.js`** to change any text, list or link; all three sites update on the next build.
+* `pro/themes.js` holds each site's chapter names, headline and small decorations.
+* `pro/render.js` turns the content into HTML at build time; `pro/engine.js` and `pro/ui.js` are the
+  shared renderer and page behaviour; each folder's `scene.js` is its 3D world.

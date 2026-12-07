@@ -1,0 +1,25 @@
+/* Deep space: near-black violet, nebula colour, gold for matter. */
+:root {
+  --bg: #05040B; --bg-rgb: 5, 4, 11;
+  --ink: #EEEAF6; --ink-rgb: 238, 234, 246;
+  --accent: #F2C46D; --accent-rgb: 242, 196, 109;
+  --accent-2: #7FD8FF;
+  --f-display: 'Syne', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display-weight: 600;
+  --display-tracking: -0.025em;
+  --hero-headline: clamp(2.2rem, 4.2vw, 3.8rem);
+  --wordmark-weight: 800;
+  --wordmark-tracking: -0.01em;
+  --wordmark-color: rgba(238, 234, 246, .9);
+  --deco-size: .7rem;
+}
+.wordmark { text-shadow: 0 0 70px rgba(150, 110, 255, .28); }
+.statement { font-weight: 500; letter-spacing: -0.02em; }
+h2.decay { font-weight: 600; }
+.formula code { color: var(--accent-2); }
+.timeline li:last-child::before { background: var(--accent); }
+.btn.primary { color: #1A1206; }
+:root { --wordmark-size: min(16.5vw, 27vh); }
+@media (max-width: 640px) { .wordmark { --wordmark-size: 15.5vw; } }
