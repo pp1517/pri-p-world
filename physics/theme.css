@@ -1,0 +1,20 @@
+/* Physics night journey: graphite tunnel, amber magnets, cyan beam. */
+:root {
+  --bg: #06080D; --bg-rgb: 6, 8, 13;
+  --ink: #E8EDF4; --ink-rgb: 232, 237, 244;
+  --accent: #FF9F43; --accent-rgb: 255, 159, 67;
+  --accent-2: #6FD3FF;
+  --f-display: 'Space Grotesk', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --wordmark-weight: 600;
+  --wordmark-tracking: -0.02em;
+  --wordmark-color: rgba(232, 237, 244, .92);
+  --deco-size: .66rem;
+}
+.wordmark { text-shadow: 0 0 60px rgba(255, 159, 67, .18); }
+.headline { font-weight: 500; }
+.formula code { color: var(--accent-2); }
+.timeline li:last-child::before { background: var(--accent-2); border-color: var(--accent-2); box-shadow: 0 0 14px var(--accent-2); }

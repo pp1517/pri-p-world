@@ -1,17 +1,46 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { renderStory, renderHead } from './pro/render.js';
 
-// Two pages: the original site at / and version 2 at /v2/.
+const page = (p) => fileURLToPath(new URL(p, import.meta.url));
+// A cinematic page joins the build once its scene exists.
+const CINEMATIC = ['physics', 'temple', 'space'].filter((k) => existsSync(page(`./${k}/scene.js`)));
+
+// The three cinematic sites share one template: their HTML is written at build
+// time from pro/content.js, so it is real text, not something drawn by script.
+function story() {
+  return {
+    name: 'pri-story',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const key = CINEMATIC.find((k) => (ctx.path || ctx.filename || '').includes(`/${k}/`));
+        if (!key) return html;
+        const head = renderHead(key);
+        return html
+          .replace('<!--STORY-->', renderStory(key, CINEMATIC))
+          .replaceAll('%TITLE%', head.title)
+          .replaceAll('%DESCRIPTION%', head.description)
+          .replaceAll('%THEME%', head.themeColor);
+      },
+    },
+  };
+}
+
+// Pages: the original house at /, version 2 at /v2/, and the cinematic sites.
 export default defineConfig({
   base: './',
+  plugins: [story()],
   build: {
     outDir: 'dist',
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       input: {
-        main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        v2: fileURLToPath(new URL('./v2/index.html', import.meta.url)),
+        main: page('./index.html'),
+        v2: page('./v2/index.html'),
+        ...Object.fromEntries(CINEMATIC.map((k) => [k, page(`./${k}/index.html`)])),
       },
     },
   },
