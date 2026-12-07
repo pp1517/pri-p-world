@@ -24,6 +24,9 @@ const stage = createStage({
 ui.progress(0.45);
 const world = buildScene(stage);
 ui.progress(0.8);
-stage.run((state) => world.update(state));
 window.__pro = { stage, world, ui };
-(document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => ui.ready()));
+Promise.all([document.fonts?.ready, stage.precompile()]).then(() => {
+  stage.run((state) => world.update(state));
+  ui.progress(1);
+  requestAnimationFrame(() => ui.ready());
+});

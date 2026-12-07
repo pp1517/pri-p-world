@@ -709,8 +709,10 @@ export function buildScene(stage) {
     }
     trains.push({ parts, dir, phase: dir > 0 ? 0 : Math.PI });
   }
-  const ringLight = new THREE.HemisphereLight('#425A86', '#06070A', 0.6);
-  ring.add(ringLight);
+  // lives outside the ring group: toggling a group that holds a light would
+  // change the light count and recompile every material mid-scroll
+  const ringLight = new THREE.HemisphereLight('#425A86', '#06070A', 0);
+  scene.add(ringLight);
   const stars = (() => {
     const n = 1400, p = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const a = R_() * Math.PI * 2, e = 0.05 + R_() * 1.2, d = 3800; p[i * 3] = Math.cos(a) * Math.cos(e) * d; p[i * 3 + 1] = Math.sin(e) * d; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * d; }
@@ -748,8 +750,10 @@ export function buildScene(stage) {
     update(st) {
       const s = st.s, t = st.time, dt = st.dt;
       const ringMode = s > 6.85;
-      tunnel.visible = hall.visible = !ringMode;
+      tunnel.visible = !ringMode;       // the hall holds lights, so it is never hidden
       ring.visible = ringMode;
+      ringLight.intensity = ringMode ? 0.6 : 0;
+      hemi.intensity = ringMode ? 0 : 0.35;
       dust.visible = !ringMode;
       let fov;
       if (!ringMode) {

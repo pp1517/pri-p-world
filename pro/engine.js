@@ -117,9 +117,11 @@ export function createStage({
   resize();
 
   // adaptive quality: drop resolution, then bloom, if the device is struggling
+  // (uses real frame times; stalls over 250 ms are hitches or a throttled tab, not load)
   let acc = 0, frames = 0, strikes = 0;
-  function adapt(dt) {
-    acc += dt; frames++;
+  function adapt(rawDt) {
+    if (rawDt > 0.25) return;
+    acc += rawDt; frames++;
     if (acc < 2) return;
     const fps = frames / acc; acc = 0; frames = 0;
     if (fps < 42 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
@@ -130,7 +132,8 @@ export function createStage({
   let last = performance.now();
   let running = false;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const rawDt = (now - last) / 1000;
+    const dt = Math.min(0.05, rawDt); last = now;
     state.dt = dt; state.time += dt;
     const r = ui.story.read();
     state.sRaw = r.s;
@@ -147,7 +150,7 @@ export function createStage({
     film.uniforms.uTime.value = state.time;
     ui.frame(state);
     composer.render(dt);
-    adapt(dt);
+    adapt(rawDt);
   }
   function start() { if (!running) { running = true; last = performance.now(); renderer.setAnimationLoop(frame); } }
   function stop() { running = false; renderer.setAnimationLoop(null); }
@@ -156,6 +159,17 @@ export function createStage({
   return {
     THREE, renderer, scene, camera, composer, bloom: bloomPass, film: film.uniforms, state,
     run(fn) { update = fn; start(); },
+    // Compile every material up front (including hidden parts of the story) so
+    // scrolling into a new scene never stalls on shader compilation.
+    async precompile() {
+      const hidden = [];
+      scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+      try {
+        if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+        else renderer.compile(scene, camera);
+      } catch (e) { /* compile lazily instead */ }
+      hidden.forEach((o) => { o.visible = false; });
+    },
     renderOnce() { update(state); composer.render(0); },
   };
 }
