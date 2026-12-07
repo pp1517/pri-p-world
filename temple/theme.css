@@ -1,0 +1,40 @@
+/* Temple walk: moonlit indigo, vermilion gates, lantern gold. */
+@font-face {
+  font-family: 'Shippori JP';
+  src: url('../pro/fonts/shippori-jp-subset.woff2') format('woff2');
+  font-weight: 500; font-display: swap;
+}
+:root {
+  --bg: #0A0B14; --bg-rgb: 10, 11, 20;
+  --ink: #EFE9DD; --ink-rgb: 239, 233, 221;
+  --accent: #E0472B; --accent-rgb: 224, 71, 43;
+  --accent-2: #F2B35E;
+  --f-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-mono: 'Inter', system-ui, sans-serif;
+  --f-deco: 'Shippori JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --display-weight: 500;
+  --display-tracking: -0.005em;
+  --hero-headline: clamp(2.7rem, 5vw, 4.6rem);
+  --wordmark-weight: 500;
+  --wordmark-tracking: .08em;
+  --wordmark-color: rgba(239, 233, 221, .9);
+  --deco-size: 1.7rem;
+  --deco-tracking: .42em;
+}
+.kicker, .brand-text b, .nav-links a, .nav-cv, .btn, .cta, .tags li, .chips li, .entry-meta,
+.stat dt, .sub, .eyebrow, .hero-index b, .rail, .foot, .menu-foot, .menu-versions, .card-n, .status b,
+.timeline span, .skill h3, .beyond-col h3, .edu-when, .papers em, .formula-label, .loader-name, .brand-text small {
+  font-weight: 500;
+}
+h2 { font-size: clamp(2.3rem, 4.6vw, 3.9rem); line-height: 1.0; }
+.statement { font-size: clamp(1.75rem, 2.8vw, 2.5rem); line-height: 1.14; font-style: italic; font-weight: 500; }
+h2.decay { font-family: var(--f-display); font-size: clamp(1.9rem, 3.6vw, 3rem); }
+.stat dd, .timeline b, .hero-index .n { font-weight: 500; }
+.contact-title { font-style: italic; }
+.wordmark { text-shadow: 0 0 80px rgba(224, 71, 43, .22); }
+.deco span { color: rgba(239, 233, 221, .86); }
+.formula code { color: var(--accent-2); }
+.card h4, .entry h3 { font-size: 1.45rem; }
+.entry h3 { font-size: clamp(1.5rem, 2.1vw, 1.85rem); }
+.email { font-style: italic; }
