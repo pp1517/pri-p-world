@@ -1,0 +1,21 @@
+{
+  "name": "priyanshu-world",
+  "version": "1.0.0",
+  "description": "Priyanshu's World: a 3D portfolio house built with three.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "opentype.js": "^1.3.4",
+    "vite": "^8.3.8"
+  },
+  "private": true,
+  "type": "module"
+}
