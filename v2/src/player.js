@@ -1,36 +1,50 @@
 import * as THREE from 'three';
-import { world, box, cyl, sphere, group, lambert } from './core.js';
+import { world, box, cyl, sphere, torus, group, lambert, glow } from './core.js';
+import { TEX } from './textures.js';
 
-export const PLAYER_R = 0.32;
+export const PLAYER_R = 0.3;
 
+function capsule(parent, r, len, color, o = {}) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), lambert(color, o.mat || {}));
+  m.position.set(o.x || 0, o.y || 0, o.z || 0);
+  if (o.sx || o.sz) m.scale.set(o.sx || 1, 1, o.sz || 1);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// A normally proportioned, faceless figure (architectural-render style).
 function avatar() {
   const root = new THREE.Group();
   const body = group(root);
-  const skin = '#E0AA82', hair = '#33241C', shirt = '#3E63DD', pants = '#2B2F4A', shoe = '#FBF8EF';
+  const skin = '#C48D67', hair = '#17110E', top = '#6B6A82', pants = '#2C3246', shoe = '#ECE8E0';
   const legs = [], arms = [];
   for (const s of [-1, 1]) {
-    const leg = group(body, { x: s * 0.11, y: 0.5 });
-    box(leg, 0.15, 0.44, 0.17, pants, { y: -0.22, r: 0.06 });
-    box(leg, 0.17, 0.1, 0.26, shoe, { y: -0.45, z: 0.04, r: 0.04 });
+    const leg = group(body, { x: s * 0.1, y: 0.92 });
+    capsule(leg, 0.072, 0.74, pants, { y: -0.44 });
+    box(leg, 0.12, 0.08, 0.26, shoe, { y: -0.88, z: 0.05, r: 0.035 });
     legs.push(leg);
   }
-  box(body, 0.46, 0.48, 0.3, shirt, { y: 0.74, r: 0.13 });
-  box(body, 0.2, 0.05, 0.02, '#FFFFFF', { y: 0.84, z: 0.152, cast: false });   // little collar stripe
+  capsule(body, 0.17, 0.34, top, { y: 1.24, sx: 1.15, sz: 0.78 });
+  capsule(body, 0.15, 0.1, pants, { y: 0.98, sx: 1.1, sz: 0.8 });
+  box(body, 0.05, 0.16, 0.012, null, { mat: glow('#7FE3FF', 0.9), x: -0.08, y: 1.33, z: 0.135, cast: false });
+  torus(body, 0.085, 0.03, top, { y: 1.5, rx: Math.PI / 2, tseg: 20 });
+  cyl(body, 0.045, 0.05, 0.1, skin, { y: 1.54, seg: 10 });
   for (const s of [-1, 1]) {
-    const arm = group(body, { x: s * 0.29, y: 0.93, rz: s * 0.08 });
-    box(arm, 0.12, 0.38, 0.13, shirt, { y: -0.17, r: 0.055 });
-    sphere(arm, 0.07, skin, { y: -0.4, seg: 10 });
+    const arm = group(body, { x: s * 0.235, y: 1.44, rz: s * 0.06 });
+    capsule(arm, 0.055, 0.46, top, { y: -0.28 });
+    sphere(arm, 0.05, skin, { y: -0.58, seg: 10 });
     arms.push(arm);
   }
-  const head = group(body, { y: 1.25 });
-  sphere(head, 0.33, skin, { seg: 24 });
-  sphere(head, 0.345, hair, { y: 0.06, z: -0.03, half: true, seg: 24 });
-  box(head, 0.5, 0.12, 0.16, hair, { y: 0.2, z: 0.22, rx: 0.35, r: 0.05 });
-  for (const s of [-1, 1]) {
-    sphere(head, 0.045, '#2A1A3A', { x: s * 0.11, y: 0.0, z: 0.3, seg: 10, cast: false });
-    sphere(head, 0.05, '#F3A6A6', { x: s * 0.2, y: -0.08, z: 0.25, sz: 0.4, seg: 8, cast: false });
-    sphere(head, 0.06, skin, { x: s * 0.32, y: -0.02, seg: 8 });
-  }
+  const head = group(body, { y: 1.67 });
+  sphere(head, 0.115, skin, { sx: 0.92, sy: 1.08, seg: 22 });
+  sphere(head, 0.122, hair, { y: 0.03, z: -0.012, sx: 0.95, sz: 1.04, half: true, seg: 22 });
+  box(head, 0.19, 0.04, 0.07, hair, { y: 0.085, z: 0.085, rx: 0.4, r: 0.015 });
+  // soft halo on the floor so you never lose yourself in the dark
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6),
+    new THREE.MeshBasicMaterial({ map: TEX.dot, color: '#8FB8FF', transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.03;
+  root.add(halo);
   return { root, body, legs, arms, head };
 }
 
@@ -103,14 +117,14 @@ export function createPlayer(scene, nav) {
         let d = want - facing; d = Math.atan2(Math.sin(d), Math.cos(d));
         facing += d * (1 - Math.exp(-dt * 14));
       }
-      walkPhase += dt * (4 + sp * 1.6);
+      walkPhase += dt * (3 + sp * 1.45);
       const amp = Math.min(sp / 5.2, 1.2);
-      a.legs[0].rotation.x = Math.sin(walkPhase) * 0.7 * amp;
-      a.legs[1].rotation.x = -Math.sin(walkPhase) * 0.7 * amp;
-      a.arms[0].rotation.x = -Math.sin(walkPhase) * 0.6 * amp;
-      a.arms[1].rotation.x = Math.sin(walkPhase) * 0.6 * amp;
-      a.body.position.y = Math.abs(Math.sin(walkPhase)) * 0.06 * amp + (sp < 0.2 ? Math.sin(performance.now() / 600) * 0.008 : 0);
-      a.body.rotation.x = 0.08 * amp;
+      a.legs[0].rotation.x = Math.sin(walkPhase) * 0.55 * amp;
+      a.legs[1].rotation.x = -Math.sin(walkPhase) * 0.55 * amp;
+      a.arms[0].rotation.x = -Math.sin(walkPhase) * 0.45 * amp;
+      a.arms[1].rotation.x = Math.sin(walkPhase) * 0.45 * amp;
+      a.body.position.y = Math.abs(Math.sin(walkPhase)) * 0.035 * amp + (sp < 0.2 ? Math.sin(performance.now() / 700) * 0.004 : 0);
+      a.body.rotation.x = 0.04 * amp;
       a.root.position.copy(pos);
       a.root.rotation.y = facing;
     },

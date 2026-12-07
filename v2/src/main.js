@@ -7,6 +7,11 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/orbitron/latin-700.css';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { world, PAL, roomAt } from './core.js';
 import { makeSharedTextures } from './textures.js';
 import { buildHouse, updateWalls, LAYOUT } from './house.js';
@@ -51,6 +56,8 @@ async function boot() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(PAL.pink);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
 
   // fonts must be ready before we paint text onto canvases
   await Promise.race([
@@ -63,15 +70,19 @@ async function boot() {
   // ── scene ──
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.pink);
-  scene.fog = new THREE.Fog(PAL.pink, 42, 95);
+  scene.fog = new THREE.Fog(PAL.pink, 34, 88);
+  // soft studio reflections on metal and glass
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.16;
   world.scene = scene;
   world.statics = new THREE.Group();
   scene.add(world.statics);
   makeSharedTextures();
 
-  const hemi = new THREE.HemisphereLight('#FFF3F6', '#B79CE6', 2.1);
+  const hemi = new THREE.HemisphereLight('#5C63B8', '#1A1022', 0.85);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#FFF4E6', 2.4);
+  const sun = new THREE.DirectionalLight('#B9C8FF', 1.15);   // moonlight
   sun.castShadow = true;
   const sm = isTouch ? 1024 : 2048;
   sun.shadow.mapSize.set(sm, sm);
@@ -100,14 +111,23 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 220);
   const cam = { yaw: 0.26, pitch: 0.93, dist: 19, zoom: 1, target: new THREE.Vector3(), intro: 0 };
   cam.target.set(player.pos.x, 0, player.pos.z);
-  function resize() {
+  let resize = function () {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = camera.aspect < 1 ? 36 + Math.min(1 - camera.aspect, 0.55) * 34 : 36;
     camera.updateProjectionMatrix();
-  }
-  window.addEventListener('resize', resize);
+  };
+  // bloom: only things brighter than white (neon, screens, lamps, the reactor) glow
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(pixelRatio);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.5, 1.0);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const resizeBase = resize;
+  resize = () => { resizeBase(); composer.setPixelRatio(pixelRatio); composer.setSize(window.innerWidth, window.innerHeight); };
+  window.addEventListener('resize', () => resize());
   resize();
 
   // ── portraits for the companion dialogs ──
@@ -328,6 +348,8 @@ async function boot() {
   let t = 0, slowFrames = 0, perfT = 0, lastRoom = '', secretSeen = !!store.get('pw-secret', false);
   const promptPos = new THREE.Vector3();
 
+  let lastNow = 0;
+  const clockGap = (now) => { const g = lastNow ? (now - lastNow) / 1000 : 0.016; lastNow = now; return g; };
   function loop(now) {
     timer.update(now);
     const dt = Math.min(timer.getDelta(), 0.05);
@@ -386,9 +408,13 @@ async function boot() {
       if (!it.enabled) continue;
       if (it.marker) {
         const isNear = nearest === it;
-        const base = found.has(it.id) ? 0.14 : 0.42 + Math.sin(t * 3 + it.x) * 0.18;
-        const want = isNear ? 0.95 : base;
-        it.marker.material.opacity += (want - it.marker.material.opacity) * (1 - Math.exp(-dt * 8));
+        const base = found.has(it.id) ? 0.12 : 0.38 + Math.sin(t * 2.4 + it.x) * 0.14;
+        const want = isNear ? 0.9 : base;
+        const mm = it.marker.userData.mat;
+        mm.opacity += (want - mm.opacity) * (1 - Math.exp(-dt * 8));
+        const gem = it.marker.userData.gem;
+        gem.rotation.y += dt * 1.2;
+        gem.position.y = 0.3 + Math.sin(t * 2 + it.z) * 0.04;
         it.marker.visible = it.room !== 'secret' || !!world.secretOpen;
       }
     }
@@ -403,13 +429,16 @@ async function boot() {
 
     if (tgtT > 0) { tgtT = Math.max(0, tgtT - dt * 1.4); tgt.material.opacity = tgtT * 0.8; tgt.scale.setScalar(1 + (1 - tgtT) * 0.6); }
 
-    renderer.render(scene, camera);
+    composer.render();
 
     // adaptive resolution for slower devices
-    perfT += dt;
-    if (dt > 1 / 34) slowFrames++;
+    // adaptive quality: below ~36 fps, first lower the resolution, then drop the glow pass
+    const realDt = timer.getDelta ? Math.min(clockGap(now), 0.5) : dt;
+    perfT += realDt; slowFrames++;
     if (perfT > 3) {
-      if (slowFrames > 60 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); resize(); }
+      const fps = slowFrames / perfT;
+      if (fps < 36 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); resize(); }
+      else if (fps < 30 && bloom.enabled && !window.__pwKeepBloom) { bloom.enabled = false; }
       perfT = 0; slowFrames = 0;
     }
     requestAnimationFrame(loop);

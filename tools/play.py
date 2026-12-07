@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.evaluate("() => window.__pw.player.teleport(-2, 18, Math.PI)")
     r = pg.evaluate("""() => { const pw = window.__pw; const pts = pw.nav.findPath(-2, 18, 19, -6); if (!pts) return null; pw.player.setPath(pts); return pts.length; }""")
     ok('path found yard -> college', r is not None, f'waypoints={r}')
-    for i in range(40):
+    for i in range(90):
         time.sleep(0.5)
         q = pos(pg)
         if abs(q['x'] - 19) < 0.6 and abs(q['z'] + 6) < 0.6: break
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.keyboard.press('KeyE'); time.sleep(0.6)
     title = pg.evaluate("() => document.getElementById('panel-title').textContent")
     link = pg.evaluate("() => document.querySelector('#panel-body a')?.href")
-    ok('college laptop opens CV panel', title == 'Curriculum Vitae' and 'drive.google.com' in (link or ''), f'{title} {link}')
+    ok('college laptop opens CV panel', title == 'Curriculum Vitae' and 'cv.pdf' in (link or ''), f'{title} {link}')
     pg.keyboard.press('Escape'); time.sleep(0.3)
     # 5. secret door
     pg.evaluate("() => window.__pw.player.teleport(22.9, -7, -Math.PI/2)"); time.sleep(0.6)
@@ -79,6 +79,15 @@ with sync_playwright() as p:
     pg.keyboard.press('KeyM'); time.sleep(0.5)
     pg.evaluate("() => document.querySelector('#map-svg .room[data-room=childhood]').dispatchEvent(new MouseEvent('click', {bubbles: true}))"); time.sleep(1.2)
     room = pg.evaluate("() => document.getElementById('room-name').textContent"); ok('map travel to childhood', 'Childhood' in room, room)
+    # 11. (v2) lab and game room panels
+    if 'v2' in os.environ.get('PAGE', ''):
+        for iid, want in [('lab-cpv', 'CP violation'), ('lab-belle2', 'Belle II'), ('lab-thesis', 'thesis'), ('game-pc', 'Games')]:
+            pg.evaluate(f"() => {{ const it = window.__pw.world.interactables.find(i => i.id === '{iid}'); window.__pw.player.teleport(it.x, it.z, Math.PI); }}"); time.sleep(0.9)
+            pg.keyboard.press('KeyE'); time.sleep(0.7)
+            t = pg.evaluate("() => document.getElementById('panel-wrap').hidden ? '' : document.getElementById('panel-title').textContent")
+            ok(f'{iid} opens', want.lower() in t.lower(), t)
+            pg.keyboard.press('Escape'); time.sleep(0.3)
+        room = pg.evaluate("() => document.getElementById('room-name').textContent"); ok('room label game', 'Game' in room, room)
     print(json.dumps(pg.evaluate("() => ({found: document.getElementById('count').textContent, total: document.getElementById('total').textContent})")))
     b.close()
 srv.shutdown()

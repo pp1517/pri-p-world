@@ -37,6 +37,7 @@ with sync_playwright() as p:
     mobile = W < 600
     ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=mobile, is_mobile=mobile)
     pg = ctx.new_page()
+    pg.add_init_script("window.__pwKeepBloom = true")
     pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))
     pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
     t0 = time.time()

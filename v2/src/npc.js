@@ -185,4 +185,72 @@ export function ripple() {
   });
 }
 
-export const NPC_BUILDERS = { ember, sparky, pitch, ripple };
+// ── Guide drones (version 2): original quadcopter-style companions ─────────
+function drone(accent) {
+  return makeCompanion((g) => {
+    // Two-tone body: pale ceramic top, graphite underside, so it reads from the
+    // overhead camera against dark floors.
+    const shell = new THREE.MeshStandardMaterial({ color: '#D6D4E0', roughness: 0.3, metalness: 0.32 });
+    const under = new THREE.MeshStandardMaterial({ color: '#25232F', roughness: 0.38, metalness: 0.65 });
+    const trim = new THREE.MeshStandardMaterial({ color: '#34324A', roughness: 0.42, metalness: 0.6 });
+    const glass = new THREE.MeshStandardMaterial({ color: '#0A0910', roughness: 0.06, metalness: 0.3 });
+    const lit = new THREE.MeshStandardMaterial({ color: '#000000', emissive: accent, emissiveIntensity: 2.6 });
+    const dim = new THREE.MeshStandardMaterial({ color: '#000000', emissive: accent, emissiveIntensity: 1.3 });
+    const hover = group(g, { y: 1.05 });
+    const half = (mat, top) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 12, 0, Math.PI * 2, top ? 0 : Math.PI / 2, Math.PI / 2), mat);
+      m.scale.set(1, 0.42, 1.14); m.castShadow = true;
+      hover.add(m);
+      return m;
+    };
+    half(shell, true); half(under, false);
+    const can = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), glass);
+    can.position.set(0, 0.07, -0.02); can.scale.set(1, 0.75, 1.2);
+    hover.add(can);
+    // glowing seam where the canopy meets the shell (the bit you see from above)
+    const seam = torus(hover, 0.168, 0.011, null, { mat: lit, rx: Math.PI / 2, y: 0.104, z: -0.02, tseg: 48, cast: false });
+    seam.scale.set(1, 1.18, 1);
+    const visor = box(hover, 0.24, 0.034, 0.02, null, { mat: lit, y: 0.0, z: 0.338, cast: false });
+    const ring = torus(hover, 0.312, 0.011, null, { mat: dim, rx: Math.PI / 2, tseg: 48, cast: false });
+    ring.scale.set(1, 1.14, 1);
+    const rotors = [];
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + (k * Math.PI) / 2;
+      const ax = Math.cos(a), az = Math.sin(a);
+      box(hover, 0.3, 0.03, 0.05, null, { mat: trim, x: ax * 0.3, z: az * 0.3, ry: -a });
+      cyl(hover, 0.06, 0.075, 0.06, null, { mat: shell, x: ax * 0.47, y: 0.01, z: az * 0.47, seg: 16 });
+      // rotor guard ring at blade height, lit in the accent colour
+      torus(hover, 0.14, 0.008, null, { mat: dim, x: ax * 0.47, y: 0.05, z: az * 0.47, rx: Math.PI / 2, tseg: 32, cast: false });
+      const r = group(hover, { x: ax * 0.47, y: 0.055, z: az * 0.47 });
+      box(r, 0.24, 0.006, 0.03, '#4A4760', { cast: false });
+      box(r, 0.03, 0.006, 0.24, '#4A4760', { cast: false });
+      rotors.push(r);
+    }
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.position.y = -0.52;
+    hover.add(beam);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4),
+      new THREE.MeshBasicMaterial({ map: TEX.dot, color: accent, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.025;
+    g.add(pool);
+    return {
+      eyes: [visor],
+      update(dt, t) {
+        for (const r of rotors) r.rotation.y += dt * 38;
+        hover.rotation.z = Math.sin(t * 1.3) * 0.05;
+        hover.rotation.x = Math.sin(t * 1.1) * 0.04;
+        pool.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.06;
+        beam.material.opacity = 0.06 + Math.sin(t * 2.2) * 0.015;
+      },
+    };
+  });
+}
+
+// Keys stay the same so the dialogue in content.js still lines up.
+export const NPC_BUILDERS = {
+  ember: () => drone('#FFB347'),
+  sparky: () => drone('#5FB8FF'),
+  pitch: () => drone('#6CFF9E'),
+  ripple: () => drone('#4FE3FF'),
+};

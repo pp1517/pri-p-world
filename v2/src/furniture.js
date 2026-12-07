@@ -24,7 +24,7 @@ export function bed(parent, { x, z, ry = 0, w = 1.7, L = 2.6, blanket }) {
   return g;
 }
 
-export function floorLamp(parent, { x, z, color = '#FFC98A', intensity = 9, distance = 7.5 }) {
+export function floorLamp(parent, { x, z, color = '#FFC98A', intensity = 14, distance = 8.5 }) {
   const g = group(parent, { x, z });
   cyl(g, 0.24, 0.26, 0.05, EGG, { bottom: 0 });
   cyl(g, 0.03, 0.03, 1.5, PAL.eggShade, { bottom: 0.05, seg: 10 });
@@ -257,16 +257,20 @@ export function wallClock(parent, { x, y = 2.05, z }) {
   return g;
 }
 
-// Glowing floor ring that marks interactive spots.
+// Marks interactive spots: a hairline floor ring and a small floating crystal.
 export function marker(parent, { x, z, r = 0.6 }) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.8, r, 40),
-    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.0, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.035, z);
-  m.renderOrder = 2;
-  m.userData.dynamic = true;
-  parent.add(m);
-  return m;
+  const mat = new THREE.MeshBasicMaterial({ color: '#9FEBFF', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.93, r, 56), mat);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), mat);
+  gem.position.y = 0.3;
+  g.add(ring, gem);
+  g.renderOrder = 2;
+  g.userData = { dynamic: true, mat, gem };
+  parent.add(g);
+  return g;
 }
 
 export { addCollider, glow };

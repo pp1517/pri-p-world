@@ -64,7 +64,7 @@ export function buildLab(house) {
   const half = 1.8 * SC;
   // ── the Belle II detector model ──
   const det = group(world.scene, { x: cx, y: cy, z: cz, s: SC });
-  const metal = new THREE.MeshLambertMaterial({ color: '#C9CED8', side: THREE.DoubleSide });
+  const metal = new THREE.MeshStandardMaterial({ color: '#8E94A6', roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide });
   const klmA = new THREE.MeshLambertMaterial({ color: '#4E5363', side: THREE.DoubleSide, flatShading: true });
   const klmB = new THREE.MeshLambertMaterial({ color: '#626879', side: THREE.DoubleSide, flatShading: true });
   shell(det, 2.05, 3.6, klmA, 6);             // octagonal iron yoke (6 of 8 sides; one quarter cut away)
@@ -83,7 +83,7 @@ export function buildLab(house) {
     const a = Math.PI / 2 + (i + 0.5) * (Math.PI * 1.5 / 28);
     box(det, 2.9, 0.17, 0.2, null, { mat: eclMat, y: Math.sin(a) * 1.29, z: Math.cos(a) * 1.29, rx: Math.PI / 2 - a, cast: false });
   }
-  shell(det, 1.13, 2.7, new THREE.MeshLambertMaterial({ color: '#BFEFFF', emissive: '#3FB6D0', emissiveIntensity: 0.3, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), 40);
+  shell(det, 1.13, 2.7, new THREE.MeshLambertMaterial({ color: '#7FCBE0', emissive: '#2A8FA8', emissiveIntensity: 0.25, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }), 40);
   shell(det, 1.04, 2.5, new THREE.MeshLambertMaterial({ color: '#9CC9F2', transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }), 40);
   shell(det, 0.5, 2.3, new THREE.MeshLambertMaterial({ color: '#9CC9F2', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }), 32);
   shell(det, 0.38, 1.1, new THREE.MeshLambertMaterial({ color: '#4FB3A9', side: THREE.DoubleSide }), 28);
@@ -234,6 +234,10 @@ export function buildLab(house) {
   });
   spot('lab-belle2', { label: 'Belle II detector', verb: 'Read', x: cx, z: cz + 2.45, y: 3.2, radius: 2.3, room: 'lab',
     hit: { w: 3, h: 3, d: 3, x: cx, z: cz, y: 1.5 }, mz: cz + 2.4, mr: 0.7 });
+
+  const labLight = new THREE.PointLight('#DDE6FF', 12, 15, 1.5);
+  labLight.position.set(30.5, 3.4, 3.0);
+  world.scene.add(labLight);
 
   // caution sign
   const cs = group(S(), { x: 29.6, z: 10.0, ry: 0.25 });

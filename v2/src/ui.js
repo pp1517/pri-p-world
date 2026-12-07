@@ -5,8 +5,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const ROOM_COLORS = {
-  yard: '#F4C2C2', hall: '#E9CFA6', childhood: '#8EC5F0', school: '#7DBE66', college: '#5FD3E8', secret: '#111018',
-  lab: '#C9D3F2', game: '#2A1B4A',
+  yard: '#E08FB8', hall: '#E8B57A', childhood: '#6FB2FF', school: '#5FE08A', college: '#4FE3FF', secret: '#7A55D8',
+  lab: '#A9B8FF', game: '#FF3FD0',
 };
 
 const photoUrls = {};
@@ -185,15 +185,15 @@ export function createUI(handlers) {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const R = (r, id, label, extra = '') => {
       const x = (r.x0 - X0) * s, y = (r.z0 - Z0) * s, w = (r.x1 - r.x0) * s, h = (r.z1 - r.z0) * s;
-      const dark = id === 'secret' || id === 'game';
+      const dark = false;
       const shown = id !== 'secret' || secretFound;
       return `<g class="room" data-room="${id}" role="button" tabindex="0" aria-label="${esc(label)}">
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${ROOM_COLORS[id]}" stroke="#3A2266" stroke-width="4"/>
-        <text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" ${dark ? 'style="fill:#E9E1FF"' : ''}>${esc(shown ? label : '?')}</text>${extra}</g>`;
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${ROOM_COLORS[id]}" fill-opacity="${id === 'yard' ? 0.1 : 0.22}" stroke="${ROOM_COLORS[id]}" stroke-opacity="0.9" stroke-width="2.5"/>
+        <text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle">${esc(shown ? label : '?')}</text>${extra}</g>`;
     };
     const yard = { x0: -47, x1: 45, z0: 9.4, z1: 28 };
     const short = { yard: 'Front yard', hall: 'Hall', childhood: 'Childhood', school: 'School', college: 'College', secret: 'Future', lab: 'Physics lab', game: 'Game room' };
-    let html = `<rect x="0" y="0" width="${W}" height="${H}" rx="18" fill="#FBE3E3"/>`;
+    let html = `<rect x="0" y="0" width="${W}" height="${H}" rx="18" fill="#110D1C"/>`;
     html += R(yard, 'yard', short.yard);
     html += R(layout.hall, 'hall', short.hall);
     html += R(layout.childhood, 'childhood', short.childhood);
@@ -203,9 +203,9 @@ export function createUI(handlers) {
     html += R(layout.lab, 'lab', short.lab);
     html += R(layout.game, 'game', short.game);
     const px = (player.x - X0) * s, pz = (player.z - Z0) * s;
-    html += `<circle cx="${px}" cy="${pz}" r="11" fill="#C9772B" stroke="#3A2266" stroke-width="4"/>`;
+    html += `<circle cx="${px}" cy="${pz}" r="9" fill="#4FE3FF" stroke="#0D0A15" stroke-width="3"/>`;
     html += `<text x="${px}" y="${pz - 20}" text-anchor="middle" style="font-size:14px">you</text>`;
-    html += `<text x="${W - 14}" y="${H - 14}" text-anchor="end" style="font-size:14px;opacity:.7">★ ${discovered.n} of ${discovered.total} found</text>`;
+    html += `<text x="${W - 14}" y="${H - 14}" text-anchor="end" style="font-size:14px;opacity:.7">${discovered.n} of ${discovered.total} found</text>`;
     svg.innerHTML = html;
     svg.querySelectorAll('.room').forEach((g) => {
       const go = () => { const id = g.dataset.room; if (id === 'secret' && !secretFound) { ui.toast('Hmm… how do you get in there?'); return; } ui.close(); handlers.onTravel?.(id); };

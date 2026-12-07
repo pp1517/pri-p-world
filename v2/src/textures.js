@@ -39,19 +39,19 @@ export function grassTex(repeat = [1, 1]) {
   return canvasTex(512, 512, (ctx, w, h) => {
     const bands = 8;
     for (let i = 0; i < bands; i++) {
-      ctx.fillStyle = i % 2 ? '#8CCB73' : '#7DBE66';
+      ctx.fillStyle = i % 2 ? '#356A3B' : '#2E5F35';
       ctx.fillRect((i * w) / bands, 0, w / bands, h);
     }
-    noise(ctx, w, h, 0.12, 4000, '#B9E39C', '#4E8F3E');
+    noise(ctx, w, h, 0.12, 4000, '#5C9A62', '#1C3A20');
   }, { repeat });
 }
 
 export function concreteTex(repeat = [4, 4]) {
   return canvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#CDD1DD';
+    ctx.fillStyle = '#3B4052';
     ctx.fillRect(0, 0, w, h);
-    noise(ctx, w, h, 0.08, 3000, '#ffffff', '#6b7088');
-    ctx.strokeStyle = 'rgba(90,96,122,0.35)';
+    noise(ctx, w, h, 0.08, 3000, '#8C93AD', '#1E2130');
+    ctx.strokeStyle = 'rgba(150,160,200,0.3)';
     ctx.lineWidth = 3;
     for (let i = 0; i <= 2; i++) {
       ctx.beginPath(); ctx.moveTo(i * w / 2, 0); ctx.lineTo(i * w / 2, h); ctx.stroke();
@@ -60,26 +60,28 @@ export function concreteTex(repeat = [4, 4]) {
   }, { repeat });
 }
 
-// Big ochre carpet with a brown border and a soft diamond pattern.
-export function carpetTex(seedColor = PAL.ochre) {
+// Big ochre rug: dark brown binding, muted ochre field, a fine double border
+// and a quiet woven lattice.
+export const RUG = { bind: '#3B2415', field: '#8E5628', line: 'rgba(226,176,112,0.5)', weave: 'rgba(52,30,14,0.26)' };
+export function carpetTex(seedColor = RUG.field) {
   return canvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = PAL.brown;
-    roundRect(ctx, 0, 0, w, h, 40); ctx.fill();
+    ctx.fillStyle = RUG.bind;
+    roundRect(ctx, 0, 0, w, h, 16); ctx.fill();
     ctx.fillStyle = seedColor;
-    roundRect(ctx, 26, 26, w - 52, h - 52, 28); ctx.fill();
-    ctx.strokeStyle = '#E9B46A';
-    ctx.lineWidth = 6;
-    roundRect(ctx, 48, 48, w - 96, h - 96, 20); ctx.stroke();
-    ctx.fillStyle = 'rgba(122,74,34,0.35)';
-    const step = 64;
-    for (let y = 96; y < h - 64; y += step) {
-      for (let x = 96; x < w - 64; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, y - 14); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 14, y);
-        ctx.closePath(); ctx.fill();
-      }
+    roundRect(ctx, 16, 16, w - 32, h - 32, 8); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(74, 74, w - 148, h - 148); ctx.clip();
+    ctx.strokeStyle = RUG.weave; ctx.lineWidth = 2;
+    for (let k = -h; k < w; k += 40) {
+      ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + h, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k + h, 0); ctx.lineTo(k, h); ctx.stroke();
     }
-    noise(ctx, w, h, 0.05, 1500);
+    ctx.restore();
+    ctx.strokeStyle = RUG.line; ctx.lineWidth = 3;
+    ctx.strokeRect(42, 42, w - 84, h - 84);
+    ctx.strokeStyle = 'rgba(52,30,14,0.55)'; ctx.lineWidth = 8;
+    ctx.strokeRect(58, 58, w - 116, h - 116);
+    noise(ctx, w, h, 0.06, 2600);
   });
 }
 
@@ -154,13 +156,13 @@ export function softDot(color = '#ffffff') {
 export function photoPlaceholder(label) {
   return canvasTex(512, 384, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#F9DCE3'); g.addColorStop(1, '#D9C8F2');
+    g.addColorStop(0, '#3A2B55'); g.addColorStop(1, '#1E1830');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(58,34,102,0.18)';
+    ctx.fillStyle = 'rgba(180,150,255,0.14)';
     ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w * 0.35, h * 0.45); ctx.lineTo(w * 0.6, h * 0.75);
     ctx.lineTo(w * 0.75, h * 0.55); ctx.lineTo(w, h); ctx.fill();
     ctx.beginPath(); ctx.arc(w * 0.76, h * 0.26, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = PAL.ink;
+    ctx.fillStyle = '#E6DEFF';
     ctx.textAlign = 'center';
     ctx.font = `600 40px ${FONT_HEAD}`;
     ctx.fillText(label, w / 2, h * 0.47);
@@ -232,9 +234,9 @@ export function neonGridTex(repeat) {
 
 export function labTilesTex(repeat) {
   return canvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#E9ECF4'; ctx.fillRect(0, 0, w, h);
-    noise(ctx, w, h, 0.05, 900, '#ffffff', '#8D93AD');
-    ctx.strokeStyle = 'rgba(120,128,160,0.45)'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#1D2132'; ctx.fillRect(0, 0, w, h);
+    noise(ctx, w, h, 0.05, 900, '#5A6390', '#0E1020');
+    ctx.strokeStyle = 'rgba(120,140,210,0.28)'; ctx.lineWidth = 2;
     for (let i = 0; i <= 2; i++) {
       ctx.beginPath(); ctx.moveTo(i * w / 2, 0); ctx.lineTo(i * w / 2, h); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i * h / 2); ctx.lineTo(w, i * h / 2); ctx.stroke();
@@ -242,19 +244,21 @@ export function labTilesTex(repeat) {
   }, { repeat });
 }
 
-// Very soft speckle so the pink ground reads as a surface rather than flat colour.
+// Night ground: dark plum-rose with a faint tech grid (also used as a weak emissive map).
 export function groundTex() {
   return canvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = PAL.pink; ctx.fillRect(0, 0, w, h);
-    noise(ctx, w, h, 0.09, 2200, '#FFE7EC', '#C98E9C');
-  }, { repeat: [60, 60] });
+    ctx.fillStyle = '#2A1D2C'; ctx.fillRect(0, 0, w, h);
+    noise(ctx, w, h, 0.08, 2200, '#5A3E55', '#140C16');
+    ctx.strokeStyle = 'rgba(170,120,230,0.22)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(w, 1); ctx.moveTo(1, 0); ctx.lineTo(1, h); ctx.stroke();
+  }, { repeat: [55, 55] });
 }
 
 export const TEX = {}; // filled in main once fonts are ready
 
 export function makeSharedTextures() {
-  TEX.woodHall = woodTex('#E9CFA6', '#CDA978', [6, 1.2]);
-  TEX.woodChild = woodTex('#EED7B3', '#D2B184', [3, 3]);
+  TEX.woodHall = woodTex('#5C4130', '#3A281D', [6, 1.2]);
+  TEX.woodChild = woodTex('#66493A', '#432F24', [3, 3]);
   TEX.grass = grassTex([2, 1]);
   TEX.concrete = concreteTex([4, 3.5]);
   TEX.carpet = carpetTex();

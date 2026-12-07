@@ -9,7 +9,7 @@ There are two versions in this repo, both published by the same GitHub Pages wor
 | 1 (original) | https://pp1517.github.io/pri-p-world/ | `index.html`, `src/` |
 | 2 ("Pri P.") | https://pp1517.github.io/pri-p-world/v2/ | `v2/index.html`, `v2/src/` |
 
-Version 2 adds a **particle physics lab** (Belle II detector model with live simulated collisions, your thesis, CP violation and why it matters, experimental HEP), a **cyberpunk game room** (your favourite games), calmer low-poly planting, "Pri P." letters, and a more grown-up interface. Its words live in `v2/src/content.js`.
+Version 2 adds a **particle physics lab** (Belle II detector model with live simulated collisions, your thesis, CP violation and why it matters, experimental HEP), a **cyberpunk game room** (your favourite games), "Pri P." letters, and a dark, sleek night look: physically based materials, neon glow (bloom), a dark glass interface, four guide drones instead of the cartoon companions, and a properly proportioned avatar. Its words live in `v2/src/content.js`.
 
 ## Your CV
 

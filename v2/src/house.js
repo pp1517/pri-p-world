@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { world, PAL, box, plane, basic, lambert, addCollider, addRoom, signTex, group } from './core.js';
+import { world, PAL, box, plane, basic, lambert, glow, addCollider, addRoom, signTex, group } from './core.js';
 import { TEX } from './textures.js';
 import { ROOMS } from './content.js';
 
@@ -20,8 +20,8 @@ export const LAYOUT = {
 };
 export const GAME_WALL = '#151027';
 
-const wallSide = lambert(PAL.purple);
-const wallTop = lambert(PAL.purpleTop);
+const wallSide = lambert(PAL.purple, { roughness: 0.9 });
+const wallTop = lambert('#000000', { emissive: PAL.neon, emissiveIntensity: 1.25 });   // glowing top edge
 const wallMats = [wallSide, wallSide, wallTop, wallSide, wallSide, wallSide];
 const black = basic('#050507');
 
@@ -72,8 +72,12 @@ function floor(r, mat, y = 0) {
 // Door in a north–south wall with a blade sign that sticks out into the hall (readable from the camera).
 function wingSign(x, z, dir, label, bg, ink) {
   const g = group(world.scene, { x, z });
-  for (const s of [-1, 1]) box(g, T + 0.12, H, 0.14, PAL.egg, { z: s * 1.27, bottom: 0, r: 0.03 });
-  box(g, T + 0.12, 0.36, 2.7, PAL.egg, { y: H - 0.18, r: 0.03 });
+  const frame = lambert('#1B1729', { roughness: 0.35, metalness: 0.6 });
+  for (const s of [-1, 1]) {
+    box(g, T + 0.12, H, 0.14, null, { mat: frame, z: s * 1.27, bottom: 0, r: 0.03 });
+    box(g, T + 0.14, H - 0.4, 0.025, null, { mat: glow('#B79CFF', 1.0), z: s * 1.205, bottom: 0.05, cast: false });
+  }
+  box(g, T + 0.12, 0.36, 2.7, null, { mat: frame, y: H - 0.18, r: 0.03 });
   const t = signTex(512, 160, { bg, radius: 26, lines: [{ text: label, size: 64, color: ink }] });
   const blade = group(g, { x: dir * 0.9, y: 2.15, z: 1.45 });
   box(blade, 0.06, 0.06, 0.06, '#3A3550', { x: -dir * 0.75 });
@@ -86,10 +90,14 @@ function wingSign(x, z, dir, label, bg, ink) {
 // A doorway: eggshell jambs + a sign on a lintel, attached to the wall so they hide with it.
 function doorway(attachTo, x, z, width, label, faceZ = 1) {
   const g = group(world.scene, { x, z });
-  for (const s of [-1, 1]) box(g, 0.14, H, T + 0.12, PAL.egg, { x: s * (width / 2 + 0.07), bottom: 0, r: 0.03 });
-  box(g, width + 0.32, 0.36, T + 0.12, PAL.egg, { y: H - 0.18, r: 0.03 });
+  const frame = lambert('#1B1729', { roughness: 0.35, metalness: 0.6 });
+  for (const s of [-1, 1]) {
+    box(g, 0.14, H, T + 0.12, null, { mat: frame, x: s * (width / 2 + 0.07), bottom: 0, r: 0.03 });
+    box(g, 0.025, H - 0.4, T + 0.14, null, { mat: glow('#B79CFF', 1.0), x: s * (width / 2 + 0.005), bottom: 0.05, cast: false });
+  }
+  box(g, width + 0.32, 0.36, T + 0.12, null, { mat: frame, y: H - 0.18, r: 0.03 });
   if (label) {
-    const t = signTex(512, 96, { bg: null, lines: [{ text: label, size: 54, color: PAL.ink }] });
+    const t = signTex(512, 96, { bg: null, lines: [{ text: label, size: 54, color: '#EDE6FF' }] });
     plane(g, width + 0.2, (width + 0.2) * 96 / 512, basic('#ffffff', { map: t, transparent: true }),
       { stand: true, y: H - 0.18, z: faceZ * (T / 2 + 0.065), ry: faceZ > 0 ? 0 : Math.PI });
   }
@@ -114,7 +122,7 @@ export function buildHouse() {
   floor(L.school, lambert('#ffffff', { map: TEX.grass }));
   floor(L.college, lambert('#ffffff', { map: TEX.concrete }));
   floor(L.secret, black, 0.002);
-  floor(L.game, lambert('#100C1E', { emissive: '#ffffff', emissiveMap: TEX.neonGrid, emissiveIntensity: 1 }));
+  floor(L.game, lambert('#100C1E', { emissive: '#ffffff', emissiveMap: TEX.neonGrid, emissiveIntensity: 0.7 }));
   floor(L.lab, lambert('#ffffff', { map: TEX.labTiles }));
 
   // ── outer + inner walls ──
@@ -150,7 +158,7 @@ export function buildHouse() {
   const labNorth = wall(24, 0, 42, 0);
   wall(24, 14, 42, 14);
   wall(42, 0, 42, 14);
-  wingSign(24, wz, -1, 'Particle lab', '#F4F1FF', PAL.ink);
+  wingSign(24, wz, -1, 'Particle lab', '#14182B', '#8FE3FF');
   void gw1;
   // hall back wall (bedroom fronts) with three doors
   const back = wallXWithGaps(0, -26, 24, [[L.doors.childhood, 2.4], [L.doors.school, 2.6], [L.doors.college, 2.4]]);
@@ -171,6 +179,13 @@ export function buildHouse() {
   const lid = new THREE.Mesh(new THREE.BoxGeometry(8 + T, 0.12, 8 + T), lidMat);
   lid.position.set(28, H + 0.06, -7);
   world.scene.add(lid);
+  // a faint violet seam around the monolith's top
+  const seam = lambert('#000000', { emissive: '#7A55D8', emissiveIntensity: 0.9 });
+  for (const [w, d, x, z] of [[8.3, 0.03, 28, -11.15], [8.3, 0.03, 28, -2.85], [0.03, 8.3, 23.85, -7], [0.03, 8.3, 32.15, -7]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, d), seam);
+    m.position.set(x, H + 0.13, z);
+    world.scene.add(m);
+  }
 
   return { back, front, secretDoor, lid, gameNorth, labNorth };
 }

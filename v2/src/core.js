@@ -17,20 +17,23 @@ export const world = {
   events: new EventTarget(),
 };
 
+// Night palette: plum ground, deep violet walls, warm eggshell furniture, neon accents.
 export const PAL = {
-  pink: '#F4C2C2',       // baby pink outside
-  pinkDeep: '#E9A3B4',
-  purple: '#8A62C9',     // walls
-  purpleTop: '#B79CE6',
-  purpleDark: '#5B3C96',
-  egg: '#F0EAD6',        // eggshell furniture
-  eggLight: '#F8F4E8',
-  eggShade: '#E2D9C0',
+  pink: '#140F1E',       // night sky / fog
+  pinkDeep: '#3A2436',
+  purple: '#2E2650',     // walls
+  purpleTop: '#9B6BFF',
+  purpleDark: '#221B3E',
+  egg: '#E6DFCD',        // eggshell furniture
+  eggLight: '#F5F0E4',
+  eggShade: '#C4BBA5',
   ochre: '#C9772B',
-  brown: '#7A4A22',
+  brown: '#5E3A1E',
   ink: '#3A2266',
-  wood: '#E3C49B',
-  metal: '#B9BCC9',
+  wood: '#5A3E2B',
+  metal: '#8E95A8',
+  neon: '#9B6BFF',
+  cyan: '#4FE3FF',
 };
 
 export const onUpdate = (fn) => world.updaters.push(fn);
@@ -49,9 +52,14 @@ function cachedMat(prefix, Ctor, color, opts) {
   if (key) matCache.set(key, m);
   return m;
 }
-export const lambert = (color, opts = {}) => cachedMat('l', THREE.MeshLambertMaterial, color, opts);
+// Physically based by default (the name stays for brevity across the codebase).
+class SoftStandard extends THREE.MeshStandardMaterial {
+  constructor(p) { super({ roughness: 0.74, metalness: 0.04, ...p }); }
+}
+export const lambert = (color, opts = {}) => cachedMat('l', SoftStandard, color, opts);
 export const basic = (color, opts = {}) => cachedMat('b', THREE.MeshBasicMaterial, color, opts);
-export const glow = (color, intensity = 1) => lambert('#000000', { emissive: color, emissiveIntensity: intensity });
+// Emissive parts are pushed above 1.0 so the bloom pass picks them up.
+export const glow = (color, intensity = 1) => lambert('#000000', { emissive: color, emissiveIntensity: intensity * 1.9 });
 
 // ── geometry helpers ─────────────────────────────────────────────────────────
 const geoCache = new Map();

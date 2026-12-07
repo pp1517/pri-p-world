@@ -6,7 +6,7 @@ import {
   addCollider, colliderFrom, addInteractable, onUpdate, canvasTex, roundRect, signTex, rand,
   FONT_HEAD, FONT_BODY,
 } from './core.js';
-import { TEX, carpetTex, blanketTex, noteTex } from './textures.js';
+import { TEX, RUG, carpetTex, blanketTex, noteTex } from './textures.js';
 import {
   bed, floorLamp, desk, mirror, photoFrame, bookshelf, bookPile, sofa, coffeeTable, tv, plant, board, wallClock, marker,
 } from './furniture.js';
@@ -38,11 +38,11 @@ function lampSpot(lamp, x, z, room) {
 function addNpc(key, x, z, ry, room) {
   const npc = NPC_BUILDERS[key]();
   npc.group.position.set(x, 0, z);
-  npc.group.scale.setScalar(1.4);
+  npc.group.scale.setScalar(1.0);
   npc.group.rotation.y = ry;
   npc.group.userData.restRy = ry;
   world.scene.add(npc.group);
-  world.circles.push({ x, z, r: 0.58 });
+  world.circles.push({ x, z, r: 0.5 });
   world.npcs = world.npcs || {};
   world.npcs[key] = npc;
   onUpdate((dt, t, ctx) => npc.update(dt, t, ctx.playerPos));
@@ -108,14 +108,14 @@ function lampPost(x, z) {
 }
 
 export function buildYard() {
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 64), lambert('#ffffff', { map: TEX.ground }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 64), lambert('#ffffff', { map: TEX.ground, emissive: '#ffffff', emissiveMap: TEX.ground, emissiveIntensity: 0.22, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.012; ground.receiveShadow = true;
   world.scene.add(ground);
 
   // stone pavers to the front door (running bond)
   let row = 0;
   for (let z = 25.5; z > 11.0; z -= 0.64, row++) {
-    const tone = () => (rand() < 0.5 ? '#EEE4E2' : '#E2D5D3');
+    const tone = () => (rand() < 0.5 ? '#4B4253' : '#403849');
     if (row % 2) {
       box(S(), 0.92, 0.06, 0.56, tone(), { x: -2.48, z, bottom: -0.02, ry: (rand() - 0.5) * 0.04, cast: false, r: 0.02 });
       box(S(), 0.92, 0.06, 0.56, tone(), { x: -1.52, z, bottom: -0.02, ry: (rand() - 0.5) * 0.04, cast: false, r: 0.02 });
@@ -134,12 +134,14 @@ export function buildYard() {
   });
   plane(S(), 2.4, 1.2, lambert('#ffffff', { map: mat, alphaTest: 0.5 }), { x: -2, y: 0.03, z: 10.05 });
   for (const lx of [-4.1, 0.1]) lampPost(lx, 12.9);
+  // recessed path lights
+  for (let z = 24.6; z > 11.2; z -= 1.9) for (const px of [-3.25, -0.75]) box(S(), 0.14, 0.04, 0.14, null, { mat: glow('#FFD9A0', 1.0), x: px, y: 0.02, z, cast: false });
 
   // big name letters (they wobble when you bump into them)
   const font = new Font(typeface);
   const word = 'Pri P.';
   const size = 2.3, depth = 0.6;
-  const capMat = lambert('#FBF6EA'), sideMat = lambert('#6C48B0');
+  const capMat = lambert('#1A1626', { roughness: 0.25, metalness: 0.7 }), sideMat = glow('#8F5CFF', 0.7);   // halo-lit letters
   const adv = (ch) => (typeface.glyphs[ch].ha / typeface.resolution) * size;
   let total = 0; for (const ch of word) total += adv(ch) + 0.1;
   let x = -14 - total / 2;
@@ -173,7 +175,7 @@ export function buildYard() {
       L.m.rotation.x = -L.wob * 0.3;
     }
   });
-  const sub = signTex(1024, 112, { bg: null, lines: [{ text: 'Priyanshu Paswan  ·  Physics, IISc Bangalore', size: 52, color: '#8E4E6C', weight: 500 }] });
+  const sub = signTex(1024, 112, { bg: null, lines: [{ text: 'Priyanshu Paswan  ·  Physics, IISc Bangalore', size: 52, color: '#CDBBF7', weight: 500 }] });
   plane(S(), 10, 1.09, basic('#ffffff', { map: sub, transparent: true, depthWrite: false }), { x: -14, y: 0.02, z: 20.3 });
 
   // lectern with the controls
@@ -181,13 +183,13 @@ export function buildYard() {
   box(sp, 0.1, 1.0, 0.1, '#2E2A3D', { bottom: 0 });
   const top = group(sp, { y: 1.05, rx: -0.55 });
   box(top, 1.2, 0.05, 0.8, '#2E2A3D', { r: 0.02 });
-  const st = signTex(512, 340, { bg: '#F6F1E7', radius: 14, lines: [
-    { text: 'How to explore', size: 50, color: PAL.ink },
-    { text: 'WASD / arrows, or tap', size: 34, color: '#5A4E6E', weight: 500 },
-    { text: 'E or tap to interact', size: 34, color: '#5A4E6E', weight: 500 },
-    { text: 'M for the map', size: 34, color: '#5A4E6E', weight: 500 },
+  const st = signTex(512, 340, { bg: '#151225', radius: 14, lines: [
+    { text: 'How to explore', size: 50, color: '#EDE6FF' },
+    { text: 'WASD / arrows, or tap', size: 34, color: '#A79DC4', weight: 500 },
+    { text: 'E or tap to interact', size: 34, color: '#A79DC4', weight: 500 },
+    { text: 'M for the map', size: 34, color: '#A79DC4', weight: 500 },
   ] });
-  plane(top, 1.1, 0.73, lambert('#ffffff', { map: st }), { y: 0.03 });
+  plane(top, 1.1, 0.73, basic('#ffffff', { map: st }), { y: 0.03 });
   colliderFrom(sp, 0.05);
   spot('yard-sign', { label: 'Signpost', verb: 'Read', x: 2.9, z: 21.3, y: 1.9, radius: 1.8, room: 'yard',
     hit: { w: 1.4, h: 1.4, d: 1.0, x: 2.9, z: 20.4, y: 0.8 }, mz: 21.5 });
@@ -228,11 +230,13 @@ export function buildHall(house) {
   const back = house.back;
   // runner rug from the front door to the school door
   const runner = canvasTex(128, 512, (ctx, w, h) => {
-    ctx.fillStyle = PAL.brown; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = PAL.ochre; ctx.fillRect(10, 10, w - 20, h - 20);
-    ctx.strokeStyle = '#E9B46A'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, w - 40, h - 40);
-    ctx.fillStyle = 'rgba(122,74,34,0.35)';
-    for (let y = 50; y < h - 40; y += 46) { ctx.beginPath(); ctx.moveTo(w / 2, y - 12); ctx.lineTo(w / 2 + 12, y); ctx.lineTo(w / 2, y + 12); ctx.lineTo(w / 2 - 12, y); ctx.fill(); }
+    ctx.fillStyle = RUG.bind; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = RUG.field; ctx.fillRect(8, 8, w - 16, h - 16);
+    ctx.strokeStyle = RUG.line; ctx.lineWidth = 2; ctx.strokeRect(17, 17, w - 34, h - 34);
+    ctx.strokeStyle = RUG.weave; ctx.lineWidth = 2;
+    for (let y = 36; y < h - 40; y += 20) {
+      ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(w / 2, y + 12); ctx.lineTo(w - 26, y); ctx.stroke();
+    }
   });
   plane(S(), 2.2, 7.6, lambert('#ffffff', { map: runner }), { x: -2, y: 0.012, z: 4.6 });
   carpet(-12, 6.6, 5.2, 3.6);
@@ -314,6 +318,15 @@ export function buildHall(house) {
   spot('hall-exit', { label: 'Front door', verb: 'Read the note', x: -2, z: 7.9, y: 2.3, radius: 1.4, room: 'hall', mz: 7.9, mr: 0.5 });
 
   addNpc('ember', 4.6, 4.6, 0.2, 'hall');
+  const hallLight = new THREE.PointLight('#FFD2A1', 16, 15, 1.5);
+  hallLight.position.set(3.5, 2.7, 4.0);
+  world.scene.add(hallLight);
+  for (const [sx, seg] of [[-22.6, 0], [-8.2, 1], [3.0, 2], [12.6, 2], [20.5, 3]]) {
+    const sc = group(world.scene, { x: sx, y: 2.18, z: 0.2 });
+    box(sc, 0.36, 0.1, 0.08, '#1B1729');
+    box(sc, 0.3, 0.035, 0.05, null, { mat: glow('#FFD9A0', 1.2), y: -0.06, z: 0.02, cast: false });
+    back[seg].attachments.push(sc);
+  }
 }
 
 // ── CHILDHOOD ROOM ──────────────────────────────────────────────────────────
@@ -450,6 +463,16 @@ export function buildSchool() {
   spot('school-shelf', { label: 'Movie shelf', verb: 'Browse', x: -10.4, z: -4.4, y: 2.4, radius: 1.7, room: 'school',
     hit: { w: 0.6, h: 2.2, d: 1.5, x: -11.6, z: -4.4, y: 1.1 }, mx: -10.3 });
   addNpc('pitch', 2.4, -2.5, 0, 'school');
+  const flood = new THREE.PointLight('#EAF1FF', 22, 15, 1.4);
+  flood.position.set(cx, 4.6, cz);
+  world.scene.add(flood);
+  for (const fx of [-11.35, 7.35]) {
+    const t = group(S(), { x: fx, z: -13.4 });
+    box(t, 0.12, 3.3, 0.12, '#2A2638', { bottom: 0 });
+    const head = group(t, { y: 3.35, rx: 0.5, ry: fx < 0 ? -0.6 : 0.6 });
+    box(head, 0.7, 0.42, 0.12, '#2A2638');
+    box(head, 0.62, 0.34, 0.02, null, { mat: glow('#F2F6FF', 1.4), z: 0.07, cast: false });
+  }
 
   // a ball you can nudge into the stumps
   const ballR = 0.17;
