@@ -81,6 +81,19 @@ export function createStory() {
   };
 }
 
+// Full screen needs a click, so it is requested from the Enter button and the toggle.
+const FS = document.documentElement;
+const fsSupported = !!(FS.requestFullscreen || FS.webkitRequestFullscreen) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function enterFullscreen() {
+  if (!fsSupported || isFullscreen()) return;
+  try {
+    const req = FS.requestFullscreen ? FS.requestFullscreen({ navigationUI: 'hide' }) : FS.webkitRequestFullscreen();
+    req?.catch?.(() => {});
+  } catch (e) { /* not allowed here: carry on in the window */ }
+}
+function exitFullscreen() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); }
+
 export function boot() {
   document.documentElement.classList.add('js');
   const grain = $('.grain');
@@ -140,9 +153,33 @@ export function boot() {
   const navLinks = $$('.nav-links a');
   let lastCh = -1;
 
+  // sound + full screen toggles
+  const soundBtn = $('#sound-btn'), fsBtn = $('#fs-btn');
+  const enterSubs = [], soundSubs = [];
+  if (fsBtn && fsSupported) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener('click', () => (isFullscreen() ? exitFullscreen() : enterFullscreen()));
+    const sync = () => {
+      const on = isFullscreen();
+      fsBtn.setAttribute('aria-pressed', String(on));
+      fsBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    };
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  }
+  soundBtn?.addEventListener('click', () => soundSubs.forEach((f) => f()));
+  let entered = false;
+
   const api = {
     pointer,
     story: createStory(),
+    onEnter(f) { enterSubs.push(f); },
+    onSoundToggle(f) { soundSubs.push(f); },
+    setSound(on) {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', String(on));
+      soundBtn.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+    },
     frame(state) {
       // called every frame by the engine with the smoothed story state
       if (cursor && pointer.has) {
@@ -162,8 +199,25 @@ export function boot() {
       topFill?.style.setProperty('--p', state.p.toFixed(4));
     },
     progress(p) { $('#loader-fill')?.parentElement.style.setProperty('--p', p); $('#loader-fill')?.style.setProperty('--p', p); },
+    // The scene is ready: show the Enter gate (sound + full screen need a click).
     ready() {
       api.progress(1);
+      if (/[?&#]nogate\b/.test(location.search + location.hash)) { api.enter({ sound: false, fullscreen: false }); return; }
+      const gate = $('#gate');
+      if (!gate) { api.enter({ sound: false, fullscreen: false }); return; }
+      gate.hidden = false;
+      if (!fsSupported) { const note = $('.gate-note'); if (note) note.textContent = 'Best with sound'; }
+      requestAnimationFrame(() => document.body.classList.add('can-enter'));
+      const go = (sound) => api.enter({ sound, fullscreen: true });
+      $('#gate-enter')?.addEventListener('click', () => go(true), { once: true });
+      $('#gate-quiet')?.addEventListener('click', () => go(false), { once: true });
+      setTimeout(() => $('#gate-enter')?.focus({ preventScroll: true }), 400);
+    },
+    enter({ sound, fullscreen }) {
+      if (entered) return;
+      entered = true;
+      if (fullscreen) enterFullscreen();               // still inside the click
+      enterSubs.forEach((f) => f({ sound }));
       setTimeout(() => {
         document.body.classList.add('is-ready');
         $$('.hero .reveal, .hero .split').forEach((el, i) => {
@@ -171,7 +225,7 @@ export function boot() {
           el.classList.add('is-in');
         });
         observeAll();
-      }, reducedMotion ? 0 : 350);
+      }, reducedMotion ? 0 : 150);
     },
   };
   return api;

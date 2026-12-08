@@ -17,6 +17,7 @@ export const THEMES = {
     deco: 'SuperKEKB · e⁺e⁻ · Tsukuba',
     decoSmall: '',
     cue: 'Scroll to enter the beamline',
+    gateNote: 'Best with sound · opens full screen',
     h2: {
       belle: 'Charm, one collision at a time.',
       why: 'The mirror is not quite perfect.',
@@ -40,6 +41,7 @@ export const THEMES = {
     deco: '千本鳥居',
     decoSmall: 'a thousand gates',
     cue: 'Scroll to climb',
+    gateNote: 'Best with sound · opens full screen',
     h2: {
       belle: 'Charm, one collision at a time.',
       why: 'Why matter won.',
@@ -63,6 +65,7 @@ export const THEMES = {
     deco: 'η ≈ 6 × 10⁻¹⁰',
     decoSmall: 'baryons per photon',
     cue: 'Scroll to begin',
+    gateNote: 'Best with sound · opens full screen',
     h2: {
       belle: 'Charm, one collision at a time.',
       why: 'For every billion, one extra.',

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))
     pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
     t0 = time.time()
-    pg.goto(f'http://127.0.0.1:{port}/' + os.environ.get('PAGE', 'physics/index.html'))
+    pg.goto(f'http://127.0.0.1:{port}/' + os.environ.get('PAGE', 'physics/index.html') + '?nogate')
     pg.wait_for_function("document.body.classList.contains('is-ready')", timeout=90000)
     print('ready in %.1fs' % (time.time() - t0))
     time.sleep(2.5)

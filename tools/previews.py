@@ -28,7 +28,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={'width': 820, 'height': 1025}, device_scale_factor=1.5)
             pg = ctx.new_page()
             pg.add_init_script("window.__keepBloom = true")
-            pg.goto(f'http://127.0.0.1:{port}/{site}/index.html', timeout=120000)
+            pg.goto(f'http://127.0.0.1:{port}/{site}/index.html?nogate', timeout=120000)
             pg.wait_for_function("document.body.classList.contains('is-ready')", timeout=120000)
             pg.add_style_tag(content=HIDE)
             pages[site] = pg

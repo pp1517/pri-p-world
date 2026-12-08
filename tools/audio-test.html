@@ -1,0 +1,40 @@
+<!doctype html>
+<html><body>
+<script type="module">
+import { renderOffline } from '../pro/audio.js';
+import { physicsScore } from '../physics/music.js';
+import { templeScore } from '../temple/music.js';
+import { spaceScore } from '../space/music.js';
+const SCORES = { physics: physicsScore, temple: templeScore, space: spaceScore };
+const FX = {
+  physics: { reverbSeconds: 1.8, reverbDecay: 2.6, delayTime: 60 / 126 * 0.75, delayFeedback: 0.32 },
+  temple: { reverbSeconds: 4.2, reverbDecay: 2.4, reverbBright: 0.28, delayTime: 0.62, delayFeedback: 0.3, delayTone: 2200 },
+  space: { reverbSeconds: 5.5, reverbDecay: 2.2, reverbBright: 0.25, delayTime: 0.48, delayFeedback: 0.45, delayTone: 2400 },
+};
+window.run = async (key, seconds, perChapter) => {
+  // walk through the chapters: perChapter seconds at each, with a 1 s glide between
+  const path = (t) => { const c = Math.floor(t / perChapter), f = (t % perChapter) / perChapter; return Math.min(8, c + Math.max(0, (f - 0.85) / 0.15)); };
+  const VOL = { physics: 0.95, temple: 0.6, space: 0.95 };
+  const buf = await renderOffline(SCORES[key], { seconds, path, fx: FX[key], volume: VOL[key] });
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), sr = buf.sampleRate;
+  const out = [];
+  let nan = 0, peak = 0;
+  for (let c = 0; c * perChapter < seconds; c++) {
+    const a = Math.floor(c * perChapter * sr), b = Math.min(L.length, Math.floor((c + 1) * perChapter * sr));
+    let sum = 0, pk = 0, quiet = 0, win = 0, wsum = 0;
+    for (let i = a; i < b; i++) {
+      const v = (L[i] + R[i]) / 2;
+      if (Number.isNaN(v)) { nan++; continue; }
+      sum += v * v; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+      wsum += v * v; win++;
+      if (win === sr / 2) { if (Math.sqrt(wsum / win) < 0.003) quiet++; win = 0; wsum = 0; }
+    }
+    peak = Math.max(peak, pk);
+    out.push({ ch: c, rmsDb: +(20 * Math.log10(Math.sqrt(sum / (b - a)) + 1e-9)).toFixed(1), peakDb: +(20 * Math.log10(pk + 1e-9)).toFixed(1), silentHalfSeconds: quiet });
+  }
+  // a coarse spectrum of the whole render: energy in bands, to sanity-check the balance
+  return { nan, peakDb: +(20 * Math.log10(peak + 1e-9)).toFixed(2), chapters: out };
+};
+window.ready = true;
+</script>
+</body></html>

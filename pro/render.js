@@ -192,6 +192,11 @@ export function renderStory(key, live = ['physics', 'temple', 'space']) {
     <span class="loader-mark">${mark}</span>
     <span class="loader-name">${esc(PERSON.name)}</span>
     <span class="loader-bar"><i id="loader-fill"></i></span>
+    <div class="gate" id="gate" hidden>
+      <button class="gate-enter" id="gate-enter" type="button"><span>Enter</span><i aria-hidden="true">→</i></button>
+      <p class="gate-note">${esc(t.gateNote)}</p>
+      <button class="gate-quiet" id="gate-quiet" type="button">Enter without sound</button>
+    </div>
   </div>
 </div>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -207,6 +212,8 @@ export function renderStory(key, live = ['physics', 'temple', 'space']) {
     <a href="#belle">Research</a><a href="#thesis">Thesis</a><a href="#work">Experience</a><a href="#contact">Contact</a>
   </nav>
   <a class="nav-cv" href="${esc(PERSON.cv)}" ${ext}>CV <i aria-hidden="true">↗</i></a>
+  <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <button class="icon-btn" id="fs-btn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path class="fs-open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-close" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
 </header>
 <div class="menu" id="menu" hidden>

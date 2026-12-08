@@ -113,3 +113,16 @@ contact) scroll over it. All three share one set of words:
 * `pro/themes.js` holds each site's chapter names, headline and small decorations.
 * `pro/render.js` turns the content into HTML at build time; `pro/engine.js` and `pro/ui.js` are the
   shared renderer and page behaviour; each folder's `scene.js` is its 3D world.
+
+### Music and full screen
+
+Each cinematic site has its own original soundtrack, composed in code with the browser's Web Audio API
+(nothing is downloaded and there is no licence to worry about): driving electronic for the physics
+journey, a shakuhachi-style flute with koto, drone, wind and temple bells for the temple walk, and serene
+pads, bells and shimmer for deep space. The mix changes with every chapter and keeps evolving over time.
+
+* The scores live in `physics/music.js`, `temple/music.js` and `space/music.js`; the shared engine
+  (mixer, reverb, delay, scheduler) is `pro/audio.js`. Per-chapter levels are the `MIX` tables at the top of each score.
+* Browsers only allow sound and full screen after a click, so each site opens with an **Enter** button
+  (sound + full screen) or **Enter without sound**. The top bar has sound and full-screen toggles.
+* `tools/audio-test.html` renders the scores offline to check levels (run it through `npx vite`).
